@@ -37,10 +37,13 @@ irm https://raw.githubusercontent.com/yaito3014/dotfiles/main/install.ps1 | iex
 ```
 
 This installs what is missing with winget (Git for Windows, jq, mise,
-oh-my-posh) and chezmoi into `~\.local\bin`, applies the same files minus the
-zsh, bash and systemd ones, adds a line to the PowerShell profiles that loads
-`~\.config\powershell\profile.ps1`, and allows local scripts for the current
-user so that profile can run. `apply.sh` and `dotfiles-sync` run under Git
+oh-my-posh, direnv) and chezmoi into `~\.local\bin`, applies the same files
+minus the zsh, bash and systemd ones, adds a line to the PowerShell profiles
+that loads `~\.config\powershell\profile.ps1`, and allows local scripts for
+the current user so that profile can run. It also sets `HOME` to the user
+profile when it is unset, which direnv needs. In PowerShell 7.2 and later the
+profile hooks direnv up with `DIRENV_BASH` pointing at Git's bash, since the
+first `bash` on PATH starts WSL. `apply.sh` and `dotfiles-sync` run under Git
 Bash, which the Claude Code hook needs anyway.
 
 Syncing works as on Linux: the runner service, as NETWORK SERVICE, writes

@@ -90,11 +90,20 @@ function Install-Tools {
     Install-Package jq jqlang.jq
     Install-Package mise jdx.mise
     Install-Package oh-my-posh JanDeDobbeleer.OhMyPosh
+    Install-Package direnv direnv.direnv
     # Always in $Bin, where dotfiles-sync looks for it.
     if (-not (Test-Path (Join-Path $Bin 'chezmoi.exe'))) {
         Write-Step 'installing chezmoi'
         Invoke-Expression "&{$(Invoke-RestMethod 'https://get.chezmoi.io/ps1')} -b '$Bin'"
     }
+}
+
+# direnv finds its config and allow list through HOME, which on Windows only
+# Git Bash sets.
+function Set-HomeVariable {
+    if ('User', 'Machine' | Where-Object { [Environment]::GetEnvironmentVariable('HOME', $_) }) { return }
+    Write-Step "setting HOME to $env:USERPROFILE"
+    [Environment]::SetEnvironmentVariable('HOME', $env:USERPROFILE, 'User')
 }
 
 function Set-ProfileHook {
@@ -207,6 +216,7 @@ if (-not $Here -or -not $Canonical -or (Resolve-Path $Here).Path -ne $Canonical.
 }
 
 Install-Tools
+Set-HomeVariable
 $Bash = Get-GitBash
 Write-Step "applying dotfiles from $Dir"
 Invoke-Native { & $Bash "$($Dir -replace '\\', '/')/apply.sh" }
