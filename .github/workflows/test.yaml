@@ -75,6 +75,25 @@ jobs:
           oh-my-posh --version
           mise --version
           jq --version
+      - name: the profile loads direnv in PowerShell 7
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          $env:HOME = @('User', 'Machine' | ForEach-Object { [Environment]::GetEnvironmentVariable('HOME', $_) } | Where-Object { $_ })[0]
+          if (-not $env:HOME) { throw 'HOME is not set persistently' }
+          . (Join-Path $HOME '.config\powershell\profile.ps1')
+          $Dir = Join-Path $env:RUNNER_TEMP 'direnv'
+          New-Item -ItemType Directory -Force $Dir | Out-Null
+          Set-Content (Join-Path $Dir '.envrc') 'export DIRENV_TEST=loaded'
+          direnv allow $Dir
+          Set-Location $Dir
+          if ($env:DIRENV_TEST -ne 'loaded') { throw '.envrc was not loaded' }
+          if ($env:MSYSTEM) { throw 'Git Bash variables leaked through direnv' }
+      - name: the profile loads in Windows PowerShell
+        shell: powershell
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          . (Join-Path $HOME '.config\powershell\profile.ps1')
       - name: unit tests under Git Bash
         shell: bash
         run: |
