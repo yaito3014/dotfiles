@@ -6,7 +6,7 @@ On a fresh Debian or Ubuntu machine:
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/yaito3014/dotfiles/main/install.sh)"
 ```
 
-This installs what is missing (git, zsh, chezmoi, mise, oh-my-posh), clones
+This installs what is missing (git, zsh, jq, chezmoi, mise, oh-my-posh), clones
 this repository into `~/.local/share/dotfiles`, applies `home/` to `$HOME` with
 [chezmoi](https://www.chezmoi.io) (moving files it would overwrite to
 `~/.local/state/dotfiles/backup/`), makes zsh the login shell, and registers
@@ -37,7 +37,9 @@ which stays on the machine:
 For a single command, `git -c credential.username=<account> push`. gh's own
 credential helper only hands out the active account's token, so `apply.sh`
 registers `git-credential-gh-account` after it to fetch any other with `gh
-auth token --user`.
+auth token --user`. `gh` itself still acts as the active account, so a Claude
+Code hook stops `gh` commands that would act as the wrong one and says which
+`GH_TOKEN` to run them with.
 
 Set `DOTFILES_RUNNER=0` to skip the runner (the timer still syncs), or
 `DOTFILES_DIR` to apply from another clone.
