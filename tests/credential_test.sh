@@ -11,6 +11,8 @@ failures=0
 
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME GH_TOKEN GITHUB_TOKEN
 export GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
+# gh's default host, which must not decide whose github.com token git gets.
+export GH_HOST=ghe.example.com
 
 fail() {
     printf 'FAIL: %s\n' "$1" >&2
@@ -23,7 +25,16 @@ cat >"$scratch/bin/gh" <<'EOF'
 known() { case $1 in yaito3014 | active) return 0 ;; esac; return 1; }
 case "$1 $2" in
 "auth token")
-    [ "$3" = --user ] && known "$4" && echo "token-$4" && exit 0
+    shift 2
+    host=$GH_HOST user=
+    while [ $# -gt 0 ]; do
+        case $1 in
+        --hostname) host=$2 && shift ;;
+        --user) user=$2 && shift ;;
+        esac
+        shift
+    done
+    [ "$host" = github.com ] && known "$user" && echo "token-$user" && exit 0
     exit 1
     ;;
 "auth git-credential")
