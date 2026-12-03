@@ -3,8 +3,11 @@
 On a fresh Debian or Ubuntu machine:
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/yaito3014/dotfiles/main/install.sh)"
+sh -c "$(curl -fsSL https://sh.yai.to)"
 ```
+
+`sh.yai.to` and `ps.yai.to` redirect to `install.sh` and `install.ps1` on
+`main`; keep the `https://`, since the script is piped into a shell.
 
 This installs what is missing (git, zsh, jq, chezmoi, mise, oh-my-posh), clones
 this repository into `~/.local/share/dotfiles`, applies `home/` to `$HOME` with
@@ -49,7 +52,7 @@ Set `DOTFILES_RUNNER=0` to skip the runner (the timer still syncs), or
 From an elevated PowerShell (or a normal one with `$env:DOTFILES_RUNNER = '0'`):
 
 ```powershell
-irm https://raw.githubusercontent.com/yaito3014/dotfiles/main/install.ps1 | iex
+irm https://ps.yai.to | iex
 ```
 
 This installs what is missing with winget (Git for Windows, jq, mise,

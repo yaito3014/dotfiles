@@ -2,7 +2,7 @@
 # Set up the dotfiles on a Debian/Ubuntu machine, or bring an existing setup
 # up to date. Safe to re-run.
 #
-#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/yaito3014/dotfiles/main/install.sh)"
+#   sh -c "$(curl -fsSL https://sh.yai.to)"
 #
 # Run it via `sh -c` rather than `curl | sh` so prompts (sudo, gh auth login)
 # can read the terminal.
