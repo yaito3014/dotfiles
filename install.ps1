@@ -1,7 +1,7 @@
 # Set up the dotfiles on Windows, or bring an existing setup up to date. Safe
 # to re-run.
 #
-#   irm https://raw.githubusercontent.com/yaito3014/dotfiles/main/install.ps1 | iex
+#   irm https://ps.yai.to | iex
 #
 # Run it from an elevated PowerShell unless DOTFILES_RUNNER is 0: installing
 # the runner service and granting it the trigger directory need administrator
