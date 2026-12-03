@@ -34,6 +34,9 @@ printf '[credential "https://github.com/org"]\n\tusername = other\n' >"$HOME/.co
 own=$scratch/own
 git init -q "$own"
 git -C "$own" remote add origin https://github.com/yaito3014/x.git
+theirs=$scratch/theirs
+git init -q "$theirs"
+git -C "$theirs" remote add origin https://github.com/org/x.git
 plain=$scratch/plain
 mkdir "$plain"
 
@@ -69,8 +72,21 @@ blocks_for other yaito3014 "$own" 'gh pr view 1 -R org/repo' ||
     fail "-R: did not use the owner of the named repository"
 blocks_for other yaito3014 "$plain" 'gh pr view 1 --repo=org/repo' ||
     fail "--repo=: did not use the owner of the named repository"
+blocks_for other yaito3014 "$plain" 'gh pr view 1 -R "org/repo"' ||
+    fail "-R \"\": kept the quotes in the repository"
+blocks_for other yaito3014 "$plain" "gh pr view 1 --repo='org/repo'" ||
+    fail "--repo='': kept the quotes in the repository"
+blocks_for other yaito3014 "$plain" 'gh pr view 1 -R https://github.com/org/repo' ||
+    fail "-R URL: did not use the owner in the URL"
 blocks_for other yaito3014 "$plain" 'gh api repos/org/repo/pulls -f title=x' ||
     fail "api: did not use the owner in the endpoint"
+blocks_for other yaito3014 "$theirs" 'gh api repos/{owner}/{repo}/issues/1/comments -f body=x' ||
+    fail "api placeholders: did not use the working directory's repository"
+run yaito3014 "$own" "cd $theirs && gh pr create --fill"
+{ [ "$status" -eq 2 ] && printf '%s\n' "$out" | grep -qF -- '-R <owner>/<repo>'; } ||
+    fail "cd: did not block a gh command whose repository is unknown"
+blocks_for other yaito3014 "$own" "cd $theirs && gh pr view 1 -R org/x" ||
+    fail "cd with -R: did not use the named repository"
 blocks_for yaito3014 other "$own" 'git push && gh pr create --fill' ||
     fail "compound: missed gh after another command"
 allows other "$plain" 'gh api user' || fail "no repository: blocked"

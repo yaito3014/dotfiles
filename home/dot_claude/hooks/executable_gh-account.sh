@@ -20,26 +20,45 @@ origin() {
   git -C "$cwd" remote get-url origin 2>/dev/null |
     sed -nE 's#^(https://|git@)github\.com[:/]([^/]+/[^/]+)$#\2#p' || :
 }
-# The repository a gh invocation $1 acts on: the one it names, else the
-# working directory's origin.
-target() {
-  named=$({
+# The repository a gh invocation $1 names, if any. gh fills {owner}/{repo} in
+# API paths from the working directory, so those name none.
+named() {
+  {
     printf '%s\n' "$1" | grep -oE '(-R|--repo)[[:space:]=]+[^[:space:]]+' |
       sed -E 's/^(-R|--repo)[[:space:]=]+//' || :
     printf '%s\n' "$1" | grep -oE '(^|[[:space:]"'\''/])repos/[^/[:space:]"'\'']+/[^/[:space:]"'\'']+' |
       sed -E 's#.*repos/##' || :
-  } | head -n 1)
-  if [ -n "$named" ]; then printf '%s\n' "$named"; else origin; fi
+  } | sed -E "s/[\"']//g; s#^https://github\\.com/##; s#\\.git\$##" | grep -vE '^:|[{]' | head -n 1 || :
 }
-# Each gh invocation runs from a command's start to the next separator, so an
-# argument that itself contains one cuts it short.
-repos=$(printf '%s\n' "$command" |
-  grep -oE '(^|[;&|(])[[:space:]]*gh[[:space:]]+[^;&|)]*' |
+# The repository of each gh invocation, or "?" for one that names none after
+# the command changed directory, where the working directory is unknown. Each
+# invocation runs from a command's start to the next separator, so an argument
+# that itself contains one cuts it short.
+repos=$(printf '%s\n' "$command" | sed -E 's/(&&|\|\||[;&|()])/\n/g' | {
+  moved=false
   while IFS= read -r call; do
-    case $(printf '%s\n' "$call" | sed -E 's/^[^g]*gh[[:space:]]+//') in auth*) continue ;; esac
-    target "$call"
-  done | sed -E 's#^https://github\.com/##; s#\.git$##' | sort -u)
+    call=$(printf '%s\n' "$call" | sed -E 's/^[[:space:]]+//')
+    case $call in
+    cd | cd[[:space:]]* | pushd | pushd[[:space:]]* | popd*) moved=true ;;
+    gh[[:space:]]*)
+      case $(printf '%s\n' "$call" | sed -E 's/^gh[[:space:]]+//') in auth*) continue ;; esac
+      repo=$(named "$call")
+      if [ -n "$repo" ]; then
+        printf '%s\n' "$repo"
+      elif $moved; then
+        echo '?'
+      else
+        origin
+      fi
+      ;;
+    esac
+  done
+} | sed 's#\.git$##' | sort -u)
 [ -n "$repos" ] || exit 0
+if printf '%s\n' "$repos" | grep -qx '?'; then
+  echo "A gh command here names no repository and runs after a directory change, so which GitHub account it needs is unknown. Name the repository with -R <owner>/<repo>, or prefix the gh command with GH_TOKEN=\$(gh auth token --hostname github.com --user <account>)." >&2
+  exit 2
+fi
 
 # The username git would send for github.com/$1, with helpers replaced by one
 # that answers without asking anything, so nothing leaves the machine.
