@@ -37,3 +37,8 @@ done
 # Everything that differed is backed up by now. Without --force, chezmoi would
 # refuse to recreate a file it wrote before that was just moved aside.
 chezmoi apply --no-tty --force
+# gh auth setup-git rewrites credential.https://github.com.helper, so this key,
+# which matches the same URLs, keeps git-credential-gh-account after gh's.
+# --global would write to chezmoi's ~/.config/git/config when ~/.gitconfig does
+# not exist yet.
+git config --file "$HOME/.gitconfig" --replace-all credential.https://github.com/.helper gh-account
