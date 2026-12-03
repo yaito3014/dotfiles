@@ -190,7 +190,7 @@ if [ -z "$here" ] || [ "$here" != "$(cd -P "$dir" 2>/dev/null && pwd || true)" ]
     bootstrap
 fi
 
-ensure_packages git zsh curl unzip ca-certificates
+ensure_packages git zsh curl unzip ca-certificates jq
 install_tools
 log "applying dotfiles from $dir"
 PATH=$bin:$PATH "$dir/apply.sh"

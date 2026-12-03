@@ -66,7 +66,9 @@ for f in .codex/AGENTS.md .gemini/GEMINI.md .copilot/copilot-instructions.md; do
     applied "$h" "$f" home/dot_claude/CLAUDE.md ||
         fail "fresh: ~/$f is not a copy of CLAUDE.md"
 done
-[ -x "$h/.claude/hooks/self-review.sh" ] || fail "fresh: hook is not executable"
+for f in self-review.sh gh-account.sh; do
+    [ -x "$h/.claude/hooks/$f" ] || fail "fresh: hook $f is not executable"
+done
 applied "$h" .local/bin/dotfiles-sync home/dot_local/bin/executable_dotfiles-sync ||
     fail "fresh: dotfiles-sync is not applied"
 [ "$(cd "$(with_home "$h" chezmoi source-path)" && pwd -P)" = "$repo/home" ] ||
