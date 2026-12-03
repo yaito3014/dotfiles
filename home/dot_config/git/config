@@ -8,3 +8,12 @@
 	useForceIfIncludes = true
 [fetch]
 	prune = true
+# The account GitHub credentials are for. config.local, kept per machine, maps
+# other owners to other accounts; it must stay last, since git applies every
+# matching entry in order:
+#   [credential "https://github.com/<owner>"]
+#   	username = <account>
+[credential "https://github.com"]
+	username = yaito3014
+[include]
+	path = config.local

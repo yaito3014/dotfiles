@@ -25,6 +25,20 @@ resolved: `chezmoi diff` shows the difference, and `chezmoi apply --force
 Code writes it, so its own keys are kept and only the keys in
 `home/.chezmoitemplates/claude-settings.json` are overwritten.
 
+Git pushes to GitHub as `yaito3014` whichever `gh` account is active. To use
+another logged-in account for an owner, map it in `~/.config/git/config.local`,
+which stays on the machine:
+
+```ini
+[credential "https://github.com/<owner>"]
+	username = <account>
+```
+
+For a single command, `git -c credential.username=<account> push`. gh's own
+credential helper only hands out the active account's token, so `apply.sh`
+registers `git-credential-gh-account` after it to fetch any other with `gh
+auth token --user`.
+
 Set `DOTFILES_RUNNER=0` to skip the runner (the timer still syncs), or
 `DOTFILES_DIR` to apply from another clone.
 
