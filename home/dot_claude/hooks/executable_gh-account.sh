@@ -59,5 +59,5 @@ active=$(gh auth status --active --hostname github.com --json hosts \
   --jq '.hosts["github.com"][0].login' 2>/dev/null || :)
 # Without gh to ask, which account it would use is unknown.
 [ -n "$active" ] && [ "$accounts" != "$active" ] || exit 0
-echo "gh would act as $active, but this repository maps to $accounts. Run the command as $accounts by prefixing it with: GH_TOKEN=\$(gh auth token --user $accounts)" >&2
+echo "gh would act as $active, but this repository maps to $accounts. Run the command as $accounts by prefixing it with: GH_TOKEN=\$(gh auth token --hostname github.com --user $accounts)" >&2
 exit 2

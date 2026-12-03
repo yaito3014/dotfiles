@@ -97,8 +97,8 @@
 - Run `gh` as the GitHub account git maps the repository to, which may not be
   the active one: `git config --get-urlmatch credential.username
   https://github.com/<owner>/<repo>`. When they differ, prefix the command with
-  `GH_TOKEN=$(gh auth token --user <account>)`. git itself already pushes as
-  the mapped account.
+  `GH_TOKEN=$(gh auth token --hostname github.com --user <account>)`. git
+  itself already pushes as the mapped account.
 
 ## Pull requests
 

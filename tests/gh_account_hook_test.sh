@@ -54,7 +54,7 @@ blocks_for() {
     account=$1
     shift
     run "$@"
-    [ "$status" -eq 2 ] && printf '%s\n' "$out" | grep -qF -- "--user $account"
+    [ "$status" -eq 2 ] && printf '%s\n' "$out" | grep -qF -- "gh auth token --hostname github.com --user $account"
 }
 
 allows other "$own" 'git status' || fail "not gh: blocked"
