@@ -280,6 +280,63 @@ always wins over these defaults.
   `find_package` and FetchContent; as a consumer, take deps via
   `find_package`/vcpkg, not FetchContent.
 
+### Packaging my libraries
+
+Applies to C++ libraries I publish (`yaito3014/<lib>`), not to other people's
+projects. `<lib>` is the bare name, e.g. `cats`.
+
+- Use one identifier, `yk_<lib>`, for `project()`, the real target, the
+  package, the export namespace, and the `FetchContent` name. Consumers write
+  `find_package(yk_cats)` and link `yk_cats::yk_cats`.
+- Keep the package name and export namespace identical: a CPS package from
+  `install(PACKAGE_INFO)` (CMake 4.3+) always names imported targets
+  `<package>::<component>`, with no namespace option, and `find_package` tends
+  to prefer the `.cps` file over the config file. A `yk::<lib>` target would
+  then not exist.
+- Define the same public names in-tree as ALIAS targets
+  (`yk_<lib>::yk_<lib>`), so `FetchContent` and `find_package` consumers link
+  the same thing. Every public name must exist in both the config package and
+  the CPS package; an alias defined only in the config file does not.
+- The named module is a separate target, `yk_<lib>_module`, with
+  `EXPORT_NAME module`, public as `yk_<lib>::module`, behind the option
+  `YK_<LIB>_MODULE` (default `OFF`, needs CMake 3.28).
+- Prefix every option, cache variable, function, and macro with `YK_<LIB>_` or
+  `yk_<lib>_`: they are global in a consumer's build.
+- C++ names are separate from CMake names and stay as they are: headers
+  `yk/<lib>.hpp`, namespace `yk::<lib>`, module `yk.<lib>`.
+- Put install rules behind `YK_<LIB>_INSTALL`, defaulting to
+  `${PROJECT_IS_TOP_LEVEL}` (CMake 3.21).
+- Install `yk_<lib>-config.cmake`, `yk_<lib>-config-version.cmake`, and
+  `yk_<lib>-targets.cmake` to `${CMAKE_INSTALL_LIBDIR}/cmake/yk_<lib>`.
+  `find_package` does not search a nested `cmake/yk/<lib>`.
+- Take the version from `project(VERSION)`. While it is 0.x, use
+  `COMPATIBILITY SameMinorVersion` and the matching CPS `COMPAT_VERSION` below;
+  from 1.0, use `SameMajorVersion` and `${PROJECT_VERSION_MAJOR}.0`. Without
+  `COMPAT_VERSION`, CPS accepts only an exact version match.
+- Also export CPS. When the module is built, pass `CXX_MODULES_DIRECTORY` to
+  both `install(EXPORT)` and `install(PACKAGE_INFO)`: without it the install
+  succeeds, but the consumer's `import` fails.
+
+  ```cmake
+  if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.3)
+      install(
+          PACKAGE_INFO yk_cats
+          EXPORT yk_cats-targets
+          VERSION ${PROJECT_VERSION}
+          COMPAT_VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+          CXX_MODULES_DIRECTORY cxx-modules
+      )
+  endif()
+  ```
+
+- After changing packaging, install to a temporary prefix and build a separate
+  consumer project against it with `find_package`, once with a CMake older than
+  4.3 (config package) and once with 4.3+ (CPS). Check that
+  `yk_<lib>_CONFIG` ends in `-config.cmake` and `.cps` respectively, since
+  `find_package` only tends to prefer CPS. Cover the header target, a versioned
+  request, and the module target when the library has one. Building in-tree
+  does not exercise any of this.
+
 ## mise
 
 - When a project has a `mise.toml` or `.tool-versions`, use the tool versions
